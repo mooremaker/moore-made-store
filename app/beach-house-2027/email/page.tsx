@@ -17,7 +17,7 @@ export default async function BeachEmailPage({ searchParams }: { searchParams: P
   return <div className={styles.page}><section className={styles.section}>
     <h1>{result ? "Email updates" : unsubscribe ? "Stop email reminders?" : "Confirm your email reminders"}</h1>
     {result ? <p>{messages[result] || messages.expired}</p> : valid ? <>
-      <p>{unsubscribe ? "You’ll stop receiving beach house payment reminders." : "Get reminders two weeks before, one week before, and on each collection date."}</p>
+      <p>{unsubscribe ? "You’ll stop receiving beach house payment reminders." : "Get reminders for the January and April deadlines."}</p>
       <form action="/api/beach-house-2027/subscription" method="POST"><input type="hidden" name="token" value={token} /><input type="hidden" name="action" value={action} /><button className={styles.button} type="submit">{unsubscribe ? "Unsubscribe" : "Confirm my reminders"}</button></form>
     </> : <p>{messages.expired}</p>}
     <Link href="/beach-house-2027">Back to the payment plan</Link>

@@ -5,12 +5,16 @@ export function beachHouseEmailReady() {
   return process.env.BEACH_HOUSE_REMINDERS_ENABLED === "true" && Boolean(process.env.RESEND_API_KEY && process.env.MOORE_MADE_FROM_EMAIL && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
 }
 
+export function beachHouseEmailSendingAllowed() {
+  return process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production";
+}
+
 export function beachEmailPage(token: string, action: "confirm" | "unsubscribe") {
   return `${publicSiteUrl()}/beach-house-2027/email?token=${encodeURIComponent(token)}&action=${action}`;
 }
 
 export async function sendBeachEmail(to: string, subject: string, body: string, idempotencyKey: string) {
-  if (!beachHouseEmailReady()) throw new Error("Beach house email is not configured.");
+  if (!beachHouseEmailSendingAllowed() || !beachHouseEmailReady()) throw new Error("Beach house email is not configured.");
   const result = await new Resend(process.env.RESEND_API_KEY!).emails.send({
     from: process.env.MOORE_MADE_FROM_EMAIL!,
     to,

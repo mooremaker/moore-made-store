@@ -14,7 +14,7 @@ export async function GET() {
   try {
     const db = getSupabaseAdmin();
     const [members, records] = await Promise.all([
-      db.from("beach_house_members").select("user_id,email,display_name,cash_app_name,room_number,share_people,status,checked_dates").order("room_number"),
+      db.from("beach_house_members").select("user_id,email,display_name,cash_app_name,room_number,share_people,status,checked_dates,created_at").order("room_number"),
       db.from("beach_house_contributions").select("id,member_id,pool_key,amount_cents,paid_date,reference,status,created_at,reviewed_at").order("created_at", { ascending: false }),
     ]);
     if (members.error || records.error) throw new Error("Organizer records unavailable.");

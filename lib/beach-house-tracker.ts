@@ -1,7 +1,7 @@
 import { beachHousePayments } from "@/lib/beach-house-payments";
 
 export type BeachPool = "january" | "april";
-export type BeachMember = { user_id: string; email: string; display_name: string; cash_app_name: string; room_number: number; share_people: 1 | 2; status: "pending" | "active" | "inactive"; checked_dates: string[] };
+export type BeachMember = { user_id: string; email: string; display_name: string; cash_app_name: string; room_number: number; share_people: 1 | 2; status: "pending" | "active" | "inactive"; created_at: string; checked_dates: string[] };
 export type BeachContribution = { id: string; member_id: string; pool_key: BeachPool; amount_cents: number; paid_date: string; reference: string | null; status: "pending" | "confirmed" | "rejected"; created_at: string; reviewed_at: string | null };
 
 export function parseBeachAmount(value: unknown): number | null {
@@ -24,19 +24,6 @@ export function beachBalances(sharePeople: 1 | 2, records: Pick<BeachContributio
     return { key, goal, paid, pending, remaining: Math.max(0, goal - paid), applied: Math.min(goal, paid) };
   });
   return { pools, goal: pools.reduce((sum, pool) => sum + pool.goal, 0), paid: pools.reduce((sum, pool) => sum + pool.paid, 0), pending: pools.reduce((sum, pool) => sum + pool.pending, 0), remaining: pools.reduce((sum, pool) => sum + pool.remaining, 0), applied: pools.reduce((sum, pool) => sum + pool.applied, 0) };
-}
-
-export function beachInstallmentCoverage(sharePeople: 1 | 2, records: Pick<BeachContribution, "pool_key" | "amount_cents" | "status">[]) {
-  const balances = beachBalances(sharePeople, records);
-  const spent = { january: 0, april: 0 };
-  return beachHousePayments.map((payment) => {
-    const key: BeachPool = payment.pool === "January" ? "january" : "april";
-    const due = Math.round(Number(payment.room) * 100) / sharePeople;
-    const paid = balances.pools.find((pool) => pool.key === key)!.paid;
-    const credited = Math.max(0, Math.min(due, paid - spent[key]));
-    spent[key] += due;
-    return { id: payment.id, due, credited, remaining: due - credited, covered: credited >= due };
-  });
 }
 
 export function validBeachDate(value: unknown, today: string) {

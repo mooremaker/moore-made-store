@@ -2,7 +2,7 @@ import { setBeachReminderPreference } from "@/lib/beach-house-reminder-preferenc
 import { getCurrentUser, getUserRole } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { sameOrigin } from "@/lib/beach-house-email";
-import { beachHousePayments, easternDate } from "@/lib/beach-house-payments";
+import { easternDate } from "@/lib/beach-house-payments";
 import { parseBeachAmount, validBeachDate } from "@/lib/beach-house-tracker";
 
 const reply = (value: unknown, status = 200) => Response.json(value, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -15,7 +15,7 @@ export async function GET() {
     if (!user || !user.email_confirmed_at) return reply({ error: "Sign in to save your payment progress." }, 401);
     const db = getSupabaseAdmin();
     const [member, records, role, reminders] = await Promise.all([
-      db.from("beach_house_members").select("user_id,email,display_name,cash_app_name,room_number,share_people,status,checked_dates").eq("user_id", user.id).maybeSingle(),
+      db.from("beach_house_members").select("user_id,email,display_name,cash_app_name,room_number,share_people,status,checked_dates,created_at").eq("user_id", user.id).maybeSingle(),
       db.from("beach_house_contributions").select("id,member_id,pool_key,amount_cents,paid_date,reference,status,created_at,reviewed_at").eq("member_id", user.id).order("paid_date", { ascending: false }).order("created_at", { ascending: false }),
       getUserRole(user.id),
       db.from("beach_house_subscribers").select("status").eq("email", (user.email || "").toLowerCase()).maybeSingle(),
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       return reply({ ok: true });
     }
     if (body.action === "check") {
-      if (typeof body.checked !== "boolean" || !beachHousePayments.some((payment) => payment.id === body.date)) return reply({ error: "Invalid checklist item." }, 400);
+      if (typeof body.checked !== "boolean" || !["2026-11-15", "2026-12-15", "2027-01-15", "2027-02-15", "2027-03-15"].includes(body.date)) return reply({ error: "Invalid checklist item." }, 400);
       const { error } = await db.rpc("set_beach_house_check", { p_user_id: user.id, p_date: body.date, p_checked: body.checked });
       if (error) throw error;
       return reply({ ok: true });

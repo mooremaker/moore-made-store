@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { beachEmailPage, beachHouseEmailReady, emailLink, sameOrigin, sendBeachEmail } from "@/lib/beach-house-email";
+import { beachEmailPage, beachHouseEmailReady, beachHouseEmailSendingAllowed, emailLink, sameOrigin, sendBeachEmail } from "@/lib/beach-house-email";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export async function POST(request: Request) {
@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   if (body.website) return Response.json({ ok: true });
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || body.consent !== true) return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
-  if (!beachHouseEmailReady()) return Response.json({ error: "Email reminders aren’t available yet. Please try again once Sal has turned them on." }, { status: 503 });
+  if (!beachHouseEmailSendingAllowed() || !beachHouseEmailReady()) return Response.json({ error: "Email reminders aren’t available yet. Please try again once Sal has turned them on." }, { status: 503 });
 
   try {
     const db = getSupabaseAdmin();
